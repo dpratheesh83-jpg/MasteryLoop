@@ -1,0 +1,14 @@
+min_auc: 0.77
+min_lift_points: 0.04
+mastery_threshold: 0.80
+confidence_saturation: 20
+decay_half_life_days: 30
+bkt:
+  max_guess: 0.30
+  max_slip: 0.30
+  em_iterations: 30
+sakt:
+  d_model: 64
+  nhead: 4
+  num_layers: 2
+  epochs: 5

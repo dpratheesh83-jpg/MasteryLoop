@@ -1,0 +1,33 @@
+name: MasteryLoop CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install project
+        run: pip install -e '.[dev]'
+      - name: Unit and integration tests
+        run: pytest -q tests
+      - name: Offline acceptance checks
+        run: |
+          python -m scripts.verify_m1
+          python -m scripts.verify_m4
+          python -m scripts.verify_m5
+          python -m scripts.verify_m6
+      - name: M2 deterministic demonstration
+        run: python -m masteryloop.demo
+      - name: M3 deterministic demonstration
+        run: python -m scripts.demo m3
+      - name: Verify generated reports
+        run: |
+          python -m scripts.verify_m2
+          python -m scripts.verify_m3

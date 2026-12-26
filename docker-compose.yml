@@ -1,0 +1,129 @@
+x-api-environment: &api-environment
+  PYTHONPATH: /app/src
+  POSTGRES_USER: ${POSTGRES_USER:-mastery}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mastery_dev_2026}
+  POSTGRES_DB: ${POSTGRES_DB:-masteryloop}
+  POSTGRES_HOST: postgres
+  REDIS_URL: redis://redis:6379/0
+  QDRANT_URL: http://qdrant:6333
+  MINIO_ENDPOINT: minio:9000
+  MLFLOW_TRACKING_URI: http://mlflow:5000
+  SECRET_KEY: ${SECRET_KEY:-dev_secret_key_change_in_production_min32chars}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mastery}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mastery_dev_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-masteryloop}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes --appendfsync everysec
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-mastery}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-mastery_dev_2026}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  mlflow:
+    image: python:3.11-slim
+    command: sh -c "pip install mlflow && mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:////mlflow/mlflow.db --artifacts-destination /mlflow/artifacts"
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow_data:/mlflow
+
+  learner-api:
+    build: .
+    command: uvicorn services.learner_api.main:app --host 0.0.0.0 --port 8000
+    environment: *api-environment
+    ports:
+      - "8000:8000"
+    depends_on: [postgres, redis]
+
+  item-selector:
+    build: .
+    command: uvicorn services.item_selector.main:app --host 0.0.0.0 --port 8010
+    environment: *api-environment
+    ports:
+      - "8010:8010"
+
+  ability-estimator:
+    build: .
+    command: uvicorn services.ability_estimator.main:app --host 0.0.0.0 --port 8020
+    environment: *api-environment
+    ports:
+      - "8020:8020"
+
+  item-bank:
+    build: .
+    command: uvicorn services.item_bank.main:app --host 0.0.0.0 --port 8025
+    environment: *api-environment
+    ports:
+      - "8025:8025"
+
+  kt-api:
+    build: .
+    command: uvicorn services.kt.main:app --host 0.0.0.0 --port 8030
+    environment: *api-environment
+    ports:
+      - "8030:8030"
+    depends_on: [postgres, redis]
+
+  kt-consumer:
+    build: .
+    command: python -m services.kt.run_consumer
+    environment: *api-environment
+    depends_on: [postgres, redis]
+
+  tutor-api:
+    build: .
+    command: uvicorn services.tutor.main:app --host 0.0.0.0 --port 8040
+    environment: *api-environment
+    ports:
+      - "8040:8040"
+
+  dashboard-api:
+    build: .
+    command: uvicorn services.dashboard.main:app --host 0.0.0.0 --port 8050
+    environment: *api-environment
+    ports:
+      - "8050:8050"
+    depends_on: [postgres, redis]
+
+volumes:
+  postgres_data:
+  redis_data:
+  qdrant_data:
+  minio_data:
+  mlflow_data:
