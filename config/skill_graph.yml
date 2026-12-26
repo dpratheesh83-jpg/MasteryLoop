@@ -1,0 +1,16 @@
+subject: mathematics
+skills:
+  - code: ALGEBRA
+    name: Algebra foundations
+  - code: EQUATIONS
+    name: Linear equations
+    prerequisites: [ALGEBRA]
+  - code: FUNCTIONS
+    name: Functions
+    prerequisites: [ALGEBRA]
+  - code: GEOMETRY
+    name: Geometry
+    prerequisites: []
+edges:
+  - [ALGEBRA, EQUATIONS]
+  - [ALGEBRA, FUNCTIONS]

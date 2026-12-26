@@ -1,0 +1,16 @@
+stages:
+  prepare_ednet:
+    cmd: python -m masteryloop.etl data/raw --output data/processed/ednet_normalised.parquet
+    deps:
+      - data/raw
+      - src/masteryloop/etl.py
+    outs:
+      - data/processed/ednet_normalised.parquet
+
+  split_sequences:
+    cmd: python -m masteryloop.split --input data/processed/ednet_normalised.parquet --output data/processed/dataset.parquet
+    deps:
+      - data/processed/ednet_normalised.parquet
+      - src/masteryloop/split.py
+    outs:
+      - data/processed/dataset.parquet

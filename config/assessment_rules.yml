@@ -1,0 +1,18 @@
+theta_min: -4.0
+theta_max: 4.0
+initial_theta: 0.0
+min_items: 8
+max_items: 30
+target_standard_error: 0.30
+exposure_cap_fraction: 0.25
+selection_top_k: 5
+content_mix:
+  fundamentals: 0.4
+  application: 0.4
+  analysis: 0.2
+stop_reasons:
+  - target_se_reached
+  - max_items
+  - abandoned
+  - bank_exhausted
+  - content_unsatisfiable

@@ -1,0 +1,15 @@
+seed: 20260911
+split:
+  min_item_responses: 5
+  min_user_responses: 4
+  test_frac: 0.15
+  val_frac: 0.15
+model:
+  l2: 0.10
+  outer_iters: 8
+recovery:
+  n_learners: 500
+  n_items: 30
+  k_per_learner: 20
+  seed: 20260911
+mlflow_tracking_uri: http://localhost:5000
